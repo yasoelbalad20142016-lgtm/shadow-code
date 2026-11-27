@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>شفرة الظل — لعبة التمويه والذكاء</title>
+  <style>
+    :root {
+      --bg-1: #040712;
+      --bg-2: #0c1329;
+      --card: rgba(15, 23, 50, 0.94);
+      --card-inner: rgba(23, 35, 72, 0.92);
+      --cyan: #00e5ff;
+      --purple: #9d4edd;
+      --pink: #ff2a85;
+      --green: #00e676;
+      --gold: #ffd166;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(0, 229, 255, 0.16), transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(255, 42, 133, 0.16), transparent 42%),
+        linear-gradient(135deg, var(--bg-1) 0%, var(--bg-2) 55%, var(--bg-1) 100%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 12px;
+    }
+
+    .box-app {
+      position: relative;
+      width: 100%;
+      max-width: 470px;
+      background: var(--card);
+      border: 1.5px solid rgba(0, 229, 255, 0.45);
+      border-radius: 26px;
+      padding: 18px 16px;
+      box-shadow:
+        0 24px 70px rgba(0, 0, 0, 0.82),
+        0 0 28px rgba(0, 229, 255, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(14px);
+      overflow: hidden;
+    }
+
+    .intro-box {
+      text-align: center;
+      padding: 12px 6px 6px;
+      animation: introFade 0.4s ease;
+    }
+
+    @keyframes introFade {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .radar-ring {
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 229, 255, 0.25), rgba(157, 78, 221, 0.12) 65%, transparent 72%);
+      border: 2px solid var(--cyan);
+      box-shadow: 0 0 24px rgba(0, 229, 255, 0.35);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      animation: radarPulse 2s infinite ease-in-out;
+    }
+
+    @keyframes radarPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .intro-kicker {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: var(--cyan);
+      background: rgba(0, 229, 255, 0.1);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .intro-title {
+      margin: 0 0 8px;
+      font-size: 25px;
+      font-weight: 900;
+      background: linear-gradient(90deg, var(--cyan), #ffffff, var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .intro-story {
+      margin: 0 auto 14px;
+      max-width: 380px;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: #dbeafe;
+    }
+
+    .boot-track {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 6px;
+    }
+
+    .boot-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--pink));
+      transition: width 0.2s ease;
+      border-radius: 999px;
+    }
+
+    .boot-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 11px;
+      margin-bottom: 14px;
+    }
+
+    .head h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+      background: linear-gradient(90deg, var(--cyan), #a5f3fc, var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .badge {
+      background: rgba(255, 42, 133, 0.16);
+      border: 1px solid rgba(255, 42, 133, 0.6);
+      color: #ff85b8;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .card {
+      background: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+
+    .title-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 9px;
+      gap: 8px;
+    }
+
+    .title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--cyan);
+      line-height: 1.4;
+    }
+
+    .reset-link {
+      background: rgba(255, 255, 255, 0.07);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 9px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .cats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 12px;
+      font-weight: 800;
+      transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+
+    button:hover {
+      opacity: 0.95;
+      transform: translateY(-1px);
+    }
+
+    button:active {
+      transform: scale(0.985);
+    }
+
+    .cat-btn {
+      background: rgba(8, 13, 28, 0.85);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      padding: 9px 10px;
+      font-size: 12px;
+      text-align: right;
+      line-height: 1.35;
+    }
+
+    .cat-btn.active {
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.24), rgba(157, 78, 221, 0.25));
+      color: #ffffff;
+      border-color: var(--cyan);
+    }
+
+    .row {
+      display: flex;
+      gap: 7px;
+    }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 11px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: #070b18;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--cyan);
+    }
+
+    .add-btn {
+      background: linear-gradient(135deg, var(--cyan), #0284c7);
+      color: #040914;
+      padding: 9px 13px;
+      font-size: 12.5px;
+      white-space: nowrap;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      background: linear-gradient(135deg, rgba(157, 78, 221, 0.26), rgba(0, 229, 255, 0.12));
+      border: 1px solid rgba(168, 85, 247, 0.55);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .del-x {
+      background: rgba(255, 42, 133, 0.22);
+      color: #ff85b8;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: inline-grid;
+      place-items: center;
+      font-size: 12px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .del-x:hover {
+      background: var(--pink);
+      color: #fff;
+    }
+
+    .warn-msg {
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: #fda4af;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 12px;
+      font-size: 14px;
+      background: linear-gradient(135deg, var(--cyan), #2563eb);
+      color: #040914;
+      margin-top: 4px;
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .danger-btn {
+      width: 100%;
+      padding: 12px;
+      font-size: 14px;
+      background: linear-gradient(135deg, var(--pink), #be123c);
+      color: #fff;
+      margin-top: 6px;
+    }
+
+    .sec-btn {
+      width: 100%;
+      padding: 10px;
+      font-size: 12.5px;
+      background: rgba(255, 255, 255, 0.07);
+      color: #f8fafc;
+      border: 1px solid var(--border);
+      margin-top: 7px;
+    }
+
+    .choice {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 7px;
+      background: rgba(8, 13, 28, 0.9);
+      color: #fff;
+      border: 1px solid var(--border);
+      text-align: right;
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+
+    .choice:hover {
+      border-color: var(--cyan);
+      background: rgba(0, 229, 255, 0.12);
+    }
+
+    .qa-btn {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 7px;
+      background: rgba(8, 13, 28, 0.9);
+      color: #fff;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      line-height: 1.4;
+    }
+
+    .qa-btn.done {
+      opacity: 0.5;
+      text-decoration: line-through;
+      border-color: var(--green);
+    }
+
+    .scratch-stage {
+      position: relative;
+      width: 100%;
+      height: 185px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid var(--cyan);
+      background: #050813;
+      margin: 10px 0 12px;
+    }
+
+    .underlay-content {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .out-word {
+      font-size: 30px;
+      font-weight: 900;
+      color: var(--pink);
+      line-height: 1.2;
+    }
+
+    .in-word {
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--green);
+      margin-top: 4px;
+      line-height: 1.3;
+      max-width: 100%;
+      word-break: break-word;
+    }
+
+    canvas.scratch-pad {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    canvas.scratch-pad:active {
+      cursor: grabbing;
+    }
+
+    .scratch-hint {
+      font-size: 11px;
+      color: var(--gold);
+      margin-bottom: 4px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .count-big {
+      font-size: 56px;
+      font-weight: 900;
+      color: var(--cyan);
+      text-align: center;
+      margin: 18px 0;
+    }
+
+    .score-line {
+      display: flex;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.05);
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    footer {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      background: rgba(15, 23, 50, 0.9);
+      border: 1px solid rgba(0, 229, 255, 0.25);
+      padding: 10px 14px;
+      border-radius: 14px;
+      max-width: 470px;
+      width: 100%;
+    }
+
+    footer strong {
+      color: var(--cyan);
+    }
+  </style>
+</head>
+<body>
+  <div class="box-app" id="app"></div>
+
+  <footer>
+    تم تصميم وبرمجة هذه اللعبة بواسطة <strong>ياسين (Yassin)</strong> © 2026 — تعمل أوفلاين بالكامل.
+  </footer>
+
+  <script>
+    const POINTS = 15;
+    const DEFAULT_PLAYERS = ["ياسين", "أحمد", "عمر"];
+
+    const DATA = {
+      "⚽ لاعبي كرة مشاهير": [
+        "كريستيانو رونالدو", "ليونيل ميسي", "محمد صلاح", "كيليان مبابي", "إيرلينج هالاند",
+        "فينيسيوس جونيور", "روبرت ليفاندوفسكي", "كيفن دي بروين", "جود بيلينجهام", "نيمار جونيور",
+        "لوكا مودريتش", "هاري كين", "بيدري", "لامين يامال", "بوكايو ساكا",
+        "أشرف حكيمي", "كريم بنزيما", "إيميليانو مارتينيز", "رودري", "عمر مرموش"
+      ],
+      "🎬 أفلام وأنمي": [
+        "تيتانيك", "الأسد الملك", "إنسبشن", "هجوم العمالقة", "ون بيس",
+        "جون ويك", "توي ستوري", "ناروتو", "دراغون بول", "سبايدر مان",
+        "باتمان", "أفاتار", "ماتريكس", "فروزن", "كوكو",
+        "إنترستيلار", "جوكير", "قراصنة الكاريبي", "فاست أند فيوريوس", "ديث نوت"
+      ],
+      "🍽️ أكلات": [
+        "كشري", "بيتزا", "شاورما", "محشي", "سوشي",
+        "برجر", "فطير مشلتت", "ملوخية", "حواوشي", "إندومي",
+        "باستا", "كبسة", "طعمية وفول", "كريب", "آيس كريم"
+      ],
+      "🐾 حيوانات": [
+        "فيل", "بطريق", "تمساح", "فهد", "بومة",
+        "أخطبوط", "جمل", "نسر", "دولفين", "زرافة",
+        "ذئب", "كنغر", "باندا", "حرباء", "حصان"
+      ],
+      "💻 برمجة وتقنية": [
+        "كود", "قاعدة بيانات", "ذكاء اصطناعي", "سيرفر", "باج",
+        "واي فاي", "تطبيق موبايل", "متصفح", "أمن سيبراني", "خوارزمية"
+      ],
+      "🌍 أماكن": [
+        "الملعب", "السينما", "المطار", "المستشفى", "المدرسة",
+        "الكافيه", "المترو", "المتحف", "المصيف", "امتحان فاينل"
+      ]
+    };
+
+    const app = document.getElementById("app");
+    let screen = "intro";
+    let bootProgress = 0;
+    let bootTimer = null;
+
+    let cat = Object.keys(DATA)[0];
+    let players = DEFAULT_PLAYERS.map(name => ({ name, score: 0 }));
+
+    let secretWord = "";
+    let outsiderIndex = 0;
+    let roleStep = 0;
+    let qaList = [];
+    let voteStep = 0;
+    let votes = [];
+    let countVal = 3;
+    let resultData = { title: "", desc: "" };
+
+    function startIntroBoot() {
+      clearInterval(bootTimer);
+      bootProgress = 15;
+      bootTimer = setInterval(() => {
+        bootProgress = Math.min(100, bootProgress + 25);
+        const fill = document.getElementById("bootFill");
+        const lbl = document.getElementById("bootLabel");
+        if (fill) fill.style.width = bootProgress + "%";
+        if (lbl) {
+          if (bootProgress < 50) lbl.textContent = "جاري تجهيز طبقات الخدش السرية...";
+          else if (bootProgress < 90) lbl.textContent = "ضبط نظام الأسئلة والتصويت...";
+          else lbl.textContent = "شفرة الظل جاهزة — ادخل التحدي!";
+        }
+        if (bootProgress >= 100) clearInterval(bootTimer);
+      }, 240);
+    }
+
+    function enterLobby() {
+      clearInterval(bootTimer);
+      screen = "setup";
+      render();
+    }
+
+    function addPlayer() {
+      const inp = document.getElementById("pName");
+      if (!inp) return;
+      const val = inp.value.trim();
+      if (!val) return;
+      players.push({ name: val, score: 0 });
+      render();
+    }
+
+    function removePlayer(i) {
+      players.splice(i, 1);
+      render();
+    }
+
+    function resetPlayers() {
+      players = DEFAULT_PLAYERS.map(name => ({ name, score: 0 }));
+      render();
+    }
+
+    function startGame() {
+      if (players.length < 3) return;
+      const list = DATA[cat];
+      secretWord = list[Math.floor(Math.random() * list.length)];
+      outsiderIndex = Math.floor(Math.random() * players.length);
+      roleStep = 0;
+      screen = "role";
+      render();
+    }
+
+    function initScratchPad() {
+      const canvas = document.getElementById("scratchCanvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(240, Math.floor(rect.width || 400));
+      canvas.height = Math.max(150, Math.floor(rect.height || 185));
+
+      const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      grad.addColorStop(0, "#1e293b");
+      grad.addColorStop(0.5, "#334155");
+      grad.addColorStop(1, "#0f172a");
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = "rgba(0, 229, 255, 0.3)";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(7, 7, canvas.width - 14, canvas.height - 14);
+
+      ctx.fillStyle = "#00e5ff";
+      ctx.font = "bold 14px Tahoma, Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("✦ اخدش هنا بإيدك أو بالماوس ✦", canvas.width / 2, canvas.height / 2 - 10);
+
+      ctx.fillStyle = "#cbd5e1";
+      ctx.font = "11px Tahoma, Arial, sans-serif";
+      ctx.fillText("امسح الطبقة الرمادية عشان يبان دورك", canvas.width / 2, canvas.height / 2 + 14);
+
+      let isDrawing = false;
+      let strokeCount = 0;
+
+      function getPos(e) {
+        const r = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: ((clientX - r.left) / r.width) * canvas.width,
+          y: ((clientY - r.top) / r.height) * canvas.height
+        };
+      }
+
+      function scratchAt(e) {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        ctx.globalCompositeOperation = "destination-out";
+        ctx.beginPath();
+        ctx.arc(pos.x, pos.y, 24, 0, Math.PI * 2);
+        ctx.fill();
+        strokeCount++;
+
+        if (strokeCount > 24) {
+          canvas.style.transition = "opacity 0.25s ease";
+          canvas.style.opacity = "0";
+          setTimeout(() => {
+            if (canvas.parentNode) canvas.style.display = "none";
+          }, 240);
+        }
+      }
+
+      canvas.addEventListener("pointerdown", (e) => {
+        isDrawing = true;
+        scratchAt(e);
+      });
+      canvas.addEventListener("pointermove", scratchAt);
+      window.addEventListener("pointerup", () => { isDrawing = false; });
+
+      canvas.addEventListener("touchstart", (e) => {
+        isDrawing = true;
+        scratchAt(e);
+      }, { passive: false });
+      canvas.addEventListener("touchmove", scratchAt, { passive: false });
+      window.addEventListener("touchend", () => { isDrawing = false; });
+    }
+
+    function startQA() {
+      qaList = [];
+      for (let i = 0; i < players.length; i++) {
+        const next = (i + 1) % players.length;
+        qaList.push({ text: `${players[i].name} اسأل ${players[next].name}`, done: false });
+      }
+      screen = "qa";
+      render();
+    }
+
+    function startVoting() {
+      voteStep = 0;
+      votes = [];
+      screen = "vote";
+      render();
+    }
+
+    function pickSuspect(targetIdx) {
+      votes.push(targetIdx);
+      voteStep++;
+      if (voteStep < players.length) {
+        render();
+        return;
+      }
+
+      const counts = Array(players.length).fill(0);
+      votes.forEach(v => counts[v]++);
+      let accused = 0;
+      for (let i = 1; i < counts.length; i++) {
+        if (counts[i] > counts[accused]) accused = i;
+      }
+
+      if (accused === outsiderIndex) {
+        screen = "guess";
+        render();
+      } else {
+        players.forEach((p, idx) => {
+          if (idx !== outsiderIndex) p.score += POINTS;
+        });
+        resultData = {
+          title: "🎭 اللي بره هرب!",
+          desc: `أعلى شك كان على <strong>${players[accused].name}</strong>، لكن اللي كان <strong>بره</strong> هو <strong>${players[outsiderIndex].name}</strong>.<br>الكلمة كانت: <strong style="color:#00e5ff">${secretWord}</strong><br>اللي جوه أخذوا <strong>+${POINTS}</strong> نقطة، واللي بره أخذ <strong>0</strong>.`
+        };
+        runCountdown();
+      }
+    }
+
+    function pickWordGuess(chosen) {
+      const isRight = chosen === secretWord;
+      players.forEach((p, idx) => {
+        if (idx !== outsiderIndex) {
+          p.score += POINTS;
+        } else if (isRight) {
+          p.score += POINTS;
+        }
+      });
+
+      if (isRight) {
+        resultData = {
+          title: "🔥 اللي بره خمّن صح ونجا!",
+          desc: `<strong>${players[outsiderIndex].name}</strong> عرف الكلمة (<strong>${secretWord}</strong>) وأخذ نفس النقاط <strong>+${POINTS}</strong> مع الباقيين!`
+        };
+      } else {
+        resultData = {
+          title: "🎯 اتقفش وخمّن غلط!",
+          desc: `<strong>${players[outsiderIndex].name}</strong> اختار <strong>${chosen}</strong> والكلمة كانت <strong style="color:#00e5ff">${secretWord}</strong>.<br>اللي جوه أخذوا <strong>+${POINTS}</strong> نقطة، واللي بره أخذ <strong>0</strong>.`
+        };
+      }
+      runCountdown();
+    }
+
+    function runCountdown() {
+      countVal = 3;
+      screen = "countdown";
+      render();
+      const timer = setInterval(() => {
+        countVal--;
+        if (countVal > 0) {
+          render();
+        } else {
+          clearInterval(timer);
+          screen = "result";
+          render();
+        }
+      }, 1000);
+    }
+
+    function render() {
+      if (screen === "intro") {
+        app.innerHTML = `
+          <div class="intro-box">
+            <div class="radar-ring">🕵️‍♂️</div>
+            <div class="intro-kicker">SHADOW CODE • OFFLINE MINDGAME</div>
+            <h1 class="intro-title">شفرة الظل</h1>
+            <p class="intro-story">
+              وسط العقول العارفة الكلمة... في واحد <strong>بره</strong> بيحاول يلقط الكلام من الأسئلة ويموّه من غير ما يتكشف!
+              اخدش كارتك بإيدك، اسألوا بعض بذكاء، صوّتوا سراً، ولو اتقفش اللي بره قدامه <strong>10 اختيارات</strong> يقلب بيهم الطاولة.
+            </p>
+            <div class="boot-track">
+              <div class="boot-fill" id="bootFill" style="width:${bootProgress}%"></div>
+            </div>
+            <div class="boot-label" id="bootLabel">جاري تهيئة بيئة اللعب...</div>
+            <button class="primary-btn" onclick="enterLobby()">⚡ دخول ساحة اللعب</button>
+          </div>
+        `;
+        startIntroBoot();
+        return;
+      }
+
+      let html = `
+        <div class="head">
+          <h1>شفرة الظل</h1>
+          <div class="badge">واحد بره • وقت مفتوح ∞</div>
+        </div>
+      `;
+
+      if (screen === "setup") {
+        const canStart = players.length >= 3;
+        html += `
+          <div class="card">
+            <div class="title-bar">
+              <div class="title">1. اختار القسم</div>
+            </div>
+            <div class="cats">
+              ${Object.keys(DATA).map(c => `
+                <button class="cat-btn ${c === cat ? "active" : ""}" onclick="cat='${c}'; render();">${c}</button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="title-bar">
+              <div class="title">2. اللاعبين (${players.length})</div>
+              <button class="reset-link" onclick="resetPlayers()">استعادة الافتراضي</button>
+            </div>
+            <div class="row">
+              <input id="pName" type="text" placeholder="اسم لاعب جديد..." onkeydown="if(event.key==='Enter') addPlayer()" />
+              <button class="add-btn" onclick="addPlayer()">+ إضافة</button>
+            </div>
+            <div class="chips">
+              ${players.length === 0
+                ? `<span style="font-size:12px; color:#94a3b8;">مفيش لاعبين حالياً، أضف لاعبين للبدء.</span>`
+                : players.map((p, i) => `
+                  <div class="chip">
+                    <span>${p.name}</span>
+                    <span class="del-x" title="حذف اللاعب" onclick="removePlayer(${i})">×</span>
+                  </div>
+                `).join("")
+              }
+            </div>
+            ${!canStart ? `<div class="warn-msg">⚠️ لازم يكون في 3 لاعبين على الأقل لبدء الجولة (المتبقي: ${players.length}).</div>` : ""}
+          </div>
+
+          <button class="primary-btn" ${!canStart ? "disabled" : ""} onclick="startGame()">ابدأ الجولة</button>
+        `;
+      }
+
+      if (screen === "role") {
+        const p = players[roleStep];
+        const isOutsider = roleStep === outsiderIndex;
+        html += `
+          <div class="card" style="text-align:center;">
+            <div style="color:#94a3b8; font-size:12px;">مرّر الجهاز إلى</div>
+            <h2 style="margin:5px 0 3px; color:#ffd166; font-size:20px;">${p.name}</h2>
+            <div class="scratch-hint">خدّش بإيدك أو بالماوس فوق الكارت لكشف دورك</div>
+
+            <div class="scratch-stage">
+              <div class="underlay-content">
+                ${isOutsider
+                  ? `<div style="font-size:11px; color:#fda4af; font-weight:800;">حالتك في الجولة</div>
+                     <div class="out-word">بره</div>
+                     <div style="font-size:11.5px; color:#cbd5e1; margin-top:4px; line-height:1.45;">اسمع الأسئلة كويس ولفّ ودرّ بذكاء عشان تفهم الكلمة</div>`
+                  : `<div style="font-size:11px; color:#86efac; font-weight:800;">الكلمة السرية</div>
+                     <div class="in-word">${secretWord}</div>
+                     <div style="font-size:11.5px; color:#cbd5e1; margin-top:4px; line-height:1.45;">لمّح بذكاء من غير ما تفضح الكلمة للي بره</div>`
+                }
+              </div>
+              <canvas id="scratchCanvas" class="scratch-pad"></canvas>
+            </div>
+
+            <button class="sec-btn" onclick="roleStep++; if(roleStep<players.length) render(); else startQA();">
+              التالي ←
+            </button>
+          </div>
+        `;
+      }
+
+      if (screen === "qa") {
+        html += `
+          <div class="card">
+            <div class="title">الأسئلة المتبادلة (كل واحد يسأل التاني مرة — وقت لا نهائي)</div>
+            ${qaList.map((q, i) => `
+              <button class="qa-btn ${q.done ? "done" : ""}" onclick="qaList[${i}].done=!qaList[${i}].done; render();">
+                <span>${q.text}</span>
+                <span style="white-space:nowrap; font-size:11.5px; color:#00e5ff;">${q.done ? "✓ تم" : "اسأل"}</span>
+              </button>
+            `).join("")}
+          </div>
+          <button class="danger-btn" onclick="startVoting()">🗳️ انتهت الأسئلة — ابدأ التصويت</button>
+        `;
+      }
+
+      if (screen === "vote") {
+        const voter = players[voteStep];
+        html += `
+          <div class="card">
+            <div class="title">تصويت سري: ${voter.name}</div>
+            <p style="font-size:12.5px; color:#cbd5e1; margin:0 0 10px; line-height:1.5;">اختار الشخص اللي بتشك إنه بره:</p>
+            ${players.map((target, idx) => idx === voteStep ? "" : `
+              <button class="choice" onclick="pickSuspect(${idx})">أشك في: ${target.name}</button>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      if (screen === "guess") {
+        const others = DATA[cat].filter(w => w !== secretWord).sort(() => Math.random() - 0.5).slice(0, 9);
+        const ten = [secretWord, ...others].sort(() => Math.random() - 0.5);
+        html += `
+          <div class="card">
+            <div class="title">🚨 اللي بره (${players[outsiderIndex].name}) اتقفش!</div>
+            <p style="font-size:12.5px; color:#f8fafc; margin:0 0 10px; line-height:1.5;">تفتكر الكلام على إيه؟ اختار من الـ 10 اختيارات دي:</p>
+            ${ten.map((opt, idx) => `
+              <button class="choice" onclick="pickWordGuess('${opt.replace(/'/g, "\\'")}')">${idx + 1} - ${opt}</button>
+            `).join("")}
+          </div>
+        `;
+      }
+
+      if (screen === "countdown") {
+        html += `
+          <div class="card">
+            <div style="text-align:center; color:#cbd5e1; font-size:13px;">جاري كشف النتيجة...</div>
+            <div class="count-big">${countVal}</div>
+          </div>
+        `;
+      }
+
+      if (screen === "result") {
+        const sorted = [...players].sort((a, b) => b.score - a.score);
+        html += `
+          <div class="card" style="text-align:center;">
+            <h2 style="margin:0 0 7px; color:#00e5ff; font-size:18px; line-height:1.4;">${resultData.title}</h2>
+            <p style="margin:0; font-size:12.5px; color:#e2e8f0; line-height:1.6;">${resultData.desc}</p>
+          </div>
+          <div class="card">
+            <div class="title">🏆 النقاط</div>
+            ${sorted.map((p, i) => `
+              <div class="score-line">
+                <span>${i === 0 ? "👑 " : ""}${p.name}</span>
+                <strong style="color:#ffd166;">${p.score} نقطة</strong>
+              </div>
+            `).join("")}
+          </div>
+          <button class="primary-btn" onclick="startGame()">جولة جديدة</button>
+          <button class="sec-btn" onclick="screen='setup'; render();">تغيير الإعدادات</button>
+        `;
+      }
+
+      app.innerHTML = html;
+      if (screen === "role") {
+        requestAnimationFrame(initScratchPad);
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
